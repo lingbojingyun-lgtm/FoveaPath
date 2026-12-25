@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-green.svg)](requirements.txt)
 [![Preprint](https://img.shields.io/badge/bioRxiv-PENDING-b31b1b.svg)](preprint/foveapath_preprint.tex)
-[![DOI](https://img.shields.io/badge/Zenodo-DOI_PENDING-blue.svg)](CITATION.cff)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25637992.svg)](https://doi.org/10.5281/zenodo.25637992)
 
 **Official code, 22M from-scratch pretrained weights, and complete reproducible benchmark tables for:**
 > **Physics-First Pretraining for Subcellular Spatial Pathology: Emergent Foveal Attention, Subspace-Decoupled Anti-Collapse, and Zero-Shot Magnification Extrapolation**
