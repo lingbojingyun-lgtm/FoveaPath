@@ -1,0 +1,5 @@
+model,n_orion_slides,orion_erank,orion_alpha,orion_leak_z5_pct,mean11_spearman_raw,mean11_spearman_within_zopt,cd31_pecam1_within,cd8a_within,cd20_ms4a1_within,cd3e_within,cd68_within,tls29_auroc_slide_mean,tls12_auroc_slide_mean,tls29_auroc_pooled,tls12_auroc_pooled
+Virchow2_Orig,6,48.3,1.211,4.43,0.4491,0.444,0.4004,0.2458,0.1472,0.4761,0.3447,0.6752,0.7616,0.6865,0.7764
+arm6_v3_coord_only,6,53.8,1.199,4.54,0.4493,0.4442,0.4003,0.2522,0.131,0.4789,0.3531,0.6743,0.763,0.6893,0.777
+arm4_v3_lora32,6,129.6,1.07,3.62,0.4488,0.4431,0.4064,0.257,0.1258,0.4857,0.3484,0.6736,0.7489,0.6943,0.7694
+UNI2h_Orig,6,192.4,0.992,3.92,0.3032,0.3161,0.2137,0.1637,0.2256,0.356,0.2128,0.6228,0.547,0.6123,0.4956

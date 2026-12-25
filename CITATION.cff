@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use FoveaPath code, pretrained weights, or physical pretraining primitives, please cite this work."
+title: "FoveaPath: Physics-First Pretraining for Subcellular Spatial Pathology"
+version: "1.0.0"
+date-released: "2026-12-26"
+license: Apache-2.0
+authors:
+  - family-names: "Ling"
+    given-names: "Bojingyun"
+    affiliation: "Shenzhen University"
+    email: "2026221264@mails.szu.edu.cn"
+repository-code: "https://github.com/lingbojingyun-lgtm/FoveaPath"
+doi: "10.5281/zenodo.PENDING"
+keywords:
+  - computational pathology
+  - spatial transcriptomics
+  - self-supervised learning
+  - vision transformer
+  - foveal attention
+  - magnification extrapolation
+  - Visium HD
+  - Xenium

@@ -1,0 +1,125 @@
+# FoveaPath: Physics-First Pretraining for Subcellular Spatial Pathology
+
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-green.svg)](requirements.txt)
+[![Preprint](https://img.shields.io/badge/bioRxiv-PENDING-b31b1b.svg)](preprint/foveapath_preprint.tex)
+[![DOI](https://img.shields.io/badge/Zenodo-DOI_PENDING-blue.svg)](CITATION.cff)
+
+**Official code, 22M from-scratch pretrained weights, and complete reproducible benchmark tables for:**
+> **Physics-First Pretraining for Subcellular Spatial Pathology: Emergent Foveal Attention, Subspace-Decoupled Anti-Collapse, and Zero-Shot Magnification Extrapolation**
+
+---
+
+## Key Highlights
+
+Using **only 22M parameters (`ViT-S/16`)** and **120 multi-organ human HEST slides** (159,422 patches, `test_overlap_count = 0`), strictly compute-matched four-arm from-scratch pretraining (`Scratch-A → B1 → B2 → B3`) establishes three core findings:
+
+1. **22M FoveaPath (`Scratch-B3`) Beats 30× Larger Commercial Giants on Unseen Cross-Organ 8 µm Spatial Transcriptomics** (`Lung_HD`, `Pancreas_HD`, `Lung_Xen5k`, `Breast_Xen`; $n = 484$ genes paired Wilcoxon):
+   - **`Full112` (112×112 µm native `0.50 µm/px`)**: **`0.0608`** vs `Scratch-A 0.0143` (**4.25×**, $P = 4.98 \times 10^{-38}$), `Virchow2-632M 0.0258` (**2.36×**, $P = 1.89 \times 10^{-19}$), and `UNI2-h-681M 0.0237` (**2.57×**, $P = 6.43 \times 10^{-20}$). On `Lung_Xen5k`, `FoveaPath` reaches **`0.1172`** (**4.41×** Virchow2-632M); on `Breast_Xen` (only 2 breast slides in pretraining), **`0.0940`** (**16.8×** `Scratch-A`, **2.52×** `UNI2-h`).
+   - **`Zoomed24` (`0.107 µm/px`, 4.7× OOD)**: **`0.0854`** 4-organ mean (beating `Scratch-A` at $P = 1.58 \times 10^{-9}$, matching `681M UNI2-h`), and **`0.1593` #1 overall on `Lung_Xen5k`** ($P = 7.09 \times 10^{-7}$ vs `Virchow2-632M`, $P = 1.73 \times 10^{-7}$ vs `UNI2-h-681M`).
+   - **Optical Purity Across 4/4 Unseen Organs**: 4-organ mean `Full112` optical leakage reduced to **`13.0%`** (lowest of all 6 models; `< 1/3` of `Virchow2 42.9%` and `< 1/2` of `UNI2-h 26.6%`).
+2. **Emergent Foveal Biological Microscope (Zero Explicit Center Supervision)**:
+   - Standard `RandomResizedCrop` (`Scratch-A`) drives `[CLS]` attention *away* from the center toward patch corners (`0.73×` center/periphery density ratio), collapsing `CLS-only` prediction (`0.0199` on `Lung_Xen5k`).
+   - Constant-`0.50 µm/px` dual global-view integer-token shift (`192×192` inside `224×224`) spontaneously induces **`4.55×` center-to-periphery foveal focusing** (`28.8%` of `[CLS]` attention inside the central `32 µm` and `11.1%` inside the central `16 µm` single-cell core = `5.4×` uniform), elevating `CLS-only` **`6.1×–10.7×`** (`0.1218` Lung, `0.0996` Breast) while retaining `71%` surrounding microenvironment context.
+3. **Zero-Shot Physical Magnification Extrapolation Resonance (`Odd-Symmetric AdaLN(log mpp)`)**:
+   - Trained *strictly* on native `0.50 µm/px` and coarser `0.875 µm/px` downsampling (**never** exposed to `< 0.50 µm/px` zoomed images), querying the frozen `B3` weights at finer unseen scale `0.350 µm/px` boosts zero-shot `Zoom24` accuracy by **`+18.9%`** (`0.0533 → 0.0634`, **`89.9%` retention**) while locking the spectral exponent directly onto the theoretical critical power law **$\alpha = 0.993$** (`Erank = 57.1`, `Leak = 6.90%`).
+
+<p align="center">
+  <img src="figures/fig1_foveapath_architecture.png" width="96%" alt="FoveaPath Physics-First Pretraining Architecture"/>
+</p>
+
+<p align="center">
+  <img src="figures/fig3_crossorgan_and_foveal_mechanism.png" width="96%" alt="FoveaPath Cross-Organ Performance & Emergent Foveal Attention"/>
+</p>
+
+<p align="center">
+  <img src="figures/fig4_zeroshot_mpp_extrapolation.png" width="84%" alt="Zero-Shot Magnification Extrapolation Resonance Curve"/>
+</p>
+
+---
+
+## Core Results Summary
+
+### Table 1: Compute-Matched Four-Arm From-Scratch CRC Benchmark (12,000 steps, 22M `ViT-S/16`, `results/eval_scratch_main.csv`)
+
+| Arm | `COAD8 r_within` | `COAD8 f_intra` | `Biopsy600` | `LOPO8 Full112` | `LOPO16 RawZoom24` | `ZS8 Pos32` (Retention) | `ZS8 Zoom24` | `Full112 Erank / Leak` | `Ext7K (%)` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Scratch-A` (Var-Scale RRC) | `0.1012` | `0.1795` | `0.0581` | `0.0628` | `0.1106` | `0.0652` (`85.7%`) | `0.0763`* | `29.7` / `7.85%` | `91.17` |
+| `Scratch-B1` (Const `0.50`) | `0.1008` | `0.1711` | `0.0564` | `0.0470` | `0.1006` | `0.0669` (`94.9%`) | `0.0448` | `54.9` / `4.66%` | `89.78` |
+| `Scratch-B2` (+15/85 Route 2) | `0.1030` | `0.1772` | **`0.0629`** | `0.0516` | `0.1033` | **`0.0732` (`96.2%`)** | `0.0613` | `56.3` / **`4.12%`** | `89.64` |
+| **`Scratch-B3` (`FoveaPath`)** | **`0.1072`** | **`0.1881`** | `0.0622` | **`0.0708`** | **`0.1135`** (`0.1143`@0.20) | `0.0637` | **`0.0634`** (@0.35, `89.9%`) | **`59.1`** / `5.80%` | `89.25` |
+
+*\*`Scratch-A` exposes 2× digitally enlarged views (`0.25–0.50 µm/px`) during `RandomResizedCrop` training; `B1/B2/B3` never see any patch finer than `0.50 µm/px`.*
+
+### Table 2: Unseen Cross-4-Organ 8 µm Xenium / Visium HD (`n = 484` genes, `results/eval_scratch_crossorgan_8um.csv`)
+
+| Model (Params / Slides) | `Full112` (4-Organ Mean) | `Full112+224` | `Pos32` | `Zoomed24` | `Lung_Xen5k Full112` | `Lung_Xen5k Zoom24` | `Breast_Xen Full112` | `Full112 Leak` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Virchow2_Orig` (632M / 3M) | `0.0258` | `0.0291` | `0.0867` | `0.0830` | `0.0266` | `0.1443` | `0.0520` | `42.9%` |
+| `UNI2-h_Orig` (681M / 350k) | `0.0237` | `0.0249` | `0.0740` | `0.0878` | `0.0270` | `0.1376` | `0.0373` | `26.6%` |
+| `Scratch-A` (22M / 120) | `0.0143` | `0.0156` | `0.0614` | `0.0788` | `0.0338` | `0.1444` | `0.0056` | `31.6%` |
+| `Scratch-B1` (22M / 120) | `0.0174` | `0.0168` | `0.0576` | `0.0739` | `0.0388` | `0.1433` | `0.0097` | `18.6%` |
+| `Scratch-B2` (22M / 120) | `0.0111` | `0.0110` | `0.0530` | `0.0732` | `0.0377` | `0.1408` | `-0.0091` | `17.2%` |
+| **`Scratch-B3` (22M / 120)** | **`0.0608`** | **`0.0571`** | **`0.0676`** | **`0.0854`** | **`0.1172`** | **`0.1593`** | **`0.0940`** | **`13.0%`** |
+
+---
+
+## 10-Line Quickstart Inference
+
+Download `foveapath_vits16_scratch_b3.pt` (~85 MB) from [GitHub Releases](https://github.com/lingbojingyun-lgtm/FoveaPath/releases) and run:
+
+```python
+import math, torch
+from foveapath import load_foveapath_checkpoint, normalize_imagenet_gpu
+
+model, mode = load_foveapath_checkpoint("release_weights/foveapath_vits16_scratch_b3.pt", device="cuda")
+x = normalize_imagenet_gpu(torch.rand(1, 3, 224, 224, device="cuda"))  # 0.50 um/px RGB patch in [0, 1]
+log_mpp = torch.tensor([[math.log(0.50)]], device="cuda")              # use 0.35 for OOD zoomed patches
+emb_768, attn_14x14 = model.extract_cls_attention_map(x, log_mpp=log_mpp)
+print(emb_768.shape, attn_14x14.shape)  # (1, 768), (1, 14, 14)
+```
+
+Or run the CLI demo:
+```bash
+python examples/quickstart_inference.py --ckpt release_weights/foveapath_vits16_scratch_b3.pt --mpp 0.50
+```
+
+---
+
+## Reproduction & Verification
+
+```bash
+pip install -r requirements.txt
+
+# 1. Run all 8 unit tests (pos_embed 0-error slice, 15/85 subspace grad=0, odd-symmetric AdaLN, zero-leakage blacklist)
+pytest -q tests/test_foveapath_units.py
+
+# 2. Reproduce all 4 publication figures directly from verified raw CSVs in results/
+python scripts/generate_paper_figures.py
+
+# 3. Train FoveaPath (Scratch-B3) from scratch on zero-leakage HEST pool
+python scripts/train_from_scratch.py \
+  --mode scratch_b3 \
+  --index_npz data/hest_train/scratch_train_index.npz \
+  --out_dir runs/scratch_b3 \
+  --steps 12000 --slides_per_batch 4 --spots_per_slide 128 \
+  --n_prototypes 2048 --r2_min_slide 40.0 --tau_leak 0.025 --compile --seed 42
+```
+
+---
+
+## Released Weights (`release_weights/`)
+
+All four compute-matched 22M `ViT-S/16` checkpoints (~85 MB each, containing sanitized inference weights `teacher_vit`, optional `teacher_adaln`, and training metadata) are released under **Apache-2.0** alongside `sha256sums.txt`:
+- `foveapath_vits16_scratch_a.pt` — Standard variable-scale `RandomResizedCrop` baseline
+- `foveapath_vits16_scratch_b1.pt` — Constant `0.50 µm/px` exact subgrid alignment
+- `foveapath_vits16_scratch_b2.pt` — Constant `0.50 µm/px` + 15%/85% subspace-decoupled anti-collapse
+- `foveapath_vits16_scratch_b3.pt` — **Full `FoveaPath`** (DualShift + Area-Pooled `0.50↔0.875` Distillation + Exact-Odd `AdaLN(log mpp)` + 15/85 Route 2)
+
+---
+
+## Scaling Collaboration
+
+Our 120-slide 22M `FoveaPath` prototype demonstrates that physics-first pretraining outperforms 30× larger commercial encoders on 8 µm subcellular spatial decoding across four unseen organs, while our cross-scanner ORION-CRC 19-plex mIF benchmark (`results/eval_scratch_orion_6slides.csv`) honestly delineates the physical boundary of 120-slide pretraining on rare clinical structures (tertiary lymphoid structures). We welcome collaborations with groups holding **100k+ multi-scanner clinical WSI cohorts and H100/H800 compute** to scale `FoveaPath` to `ViT-L/H` foundation scale.
+
+**Contact**: Bojingyun Ling (`2026221264@mails.szu.edu.cn`, Shenzhen University) | Repository: [github.com/lingbojingyun-lgtm/FoveaPath](https://github.com/lingbojingyun-lgtm/FoveaPath) | See [CITATION.cff](CITATION.cff) for citation metadata.

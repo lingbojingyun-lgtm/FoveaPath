@@ -1,0 +1,33 @@
+{
+  "n_slides": 120,
+  "n_patches_total": 159422,
+  "min_spots_per_slide": 210,
+  "median_spots_per_slide": 1280,
+  "organ_distribution": {
+    "Lung": 23,
+    "Bowel": 23,
+    "Skin": 23,
+    "Kidney": 12,
+    "Prostate": 10,
+    "Brain": 7,
+    "Eye": 5,
+    "Pancreas": 4,
+    "Ovary": 4,
+    "Liver": 2,
+    "Uterus": 2,
+    "Breast": 2,
+    "Lymphoid": 2,
+    "Bladder": 1
+  },
+  "test_overlap_count": 0,
+  "index_path": "data/hest_train/scratch_train_index.npz",
+  "selection_criteria": {
+    "species": "Homo sapiens",
+    "max_mpp_um": 0.55,
+    "spots_range": [
+      500,
+      2500
+    ],
+    "zero_leakage_blacklist_enforced": true
+  }
+}
