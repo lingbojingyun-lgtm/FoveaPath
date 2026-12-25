@@ -4,6 +4,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-green.svg)](requirements.txt)
 [![Preprint](https://img.shields.io/badge/bioRxiv-PENDING-b31b1b.svg)](preprint/foveapath_preprint.tex)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25637992.svg)](https://doi.org/10.5281/zenodo.25637992)
+[![Hugging Face](https://img.shields.io/badge/Hugging_Face-Weights-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/gkleft/FoveaPath)
 
 **Official code, 22M from-scratch pretrained weights, and complete reproducible benchmark tables for:**
 > **Physics-First Pretraining for Subcellular Spatial Pathology: Emergent Foveal Attention, Subspace-Decoupled Anti-Collapse, and Zero-Shot Magnification Extrapolation**
@@ -66,7 +67,7 @@ Using **only 22M parameters (`ViT-S/16`)** and **120 multi-organ human HEST slid
 
 ## 10-Line Quickstart Inference
 
-Download `foveapath_vits16_scratch_b3.pt` (~85 MB) from [GitHub Releases](https://github.com/lingbojingyun-lgtm/FoveaPath/releases) and run:
+Download `foveapath_vits16_scratch_b3.pt` (~85 MB) from [HuggingFace Hub (`gkleft/FoveaPath`)](https://huggingface.co/gkleft/FoveaPath) or [GitHub Releases](https://github.com/lingbojingyun-lgtm/FoveaPath/releases) and run:
 
 ```python
 import math, torch
