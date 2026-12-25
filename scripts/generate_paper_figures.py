@@ -294,7 +294,7 @@ def make_fig1() -> None:
     archs = [
         ("Kaiko-B/16\n86M (768-d)", "kaiko_vitb16_Orig", "Gate2_kaiko_vitb16_coord_only", "Gate2_kaiko_vitb16_full", df_g2),
         ("Phikon\n86M (768-d)", "phikon_Orig", "Gate2_phikon_coord_only", "Gate2_phikon_full", df_g2),
-        ("Midnight-12k\n1.14B (1536-d)", "kaiko_midnight_Orig", "Gate2_midnight_coord_only", "Gate2_midnight_full", df_g2),
+        ("Midnight-12k\n1.14B (3072-d)", "kaiko_midnight_Orig", "Gate2_midnight_coord_only", "Gate2_midnight_full", df_g2),
         ("Virchow2\n632M (2560-d)", "Arm0_Virchow2_Orig", "Gate0_arm6_v3_coord_only", "Gate0_arm4_v3_lora32", df_g1),
     ]
     d_coord, d_full, labels = [], [], []
@@ -327,7 +327,7 @@ def make_fig1() -> None:
     v_arms = [
         ("Virchow2\nOrig", "Arm0_Virchow2_Orig"),
         ("LoRA\ncoord_only", "Gate0_arm6_v3_coord_only"),
-        ("LoRA\narm4 (r2=32)", "Gate0_arm4_v3_lora32"),
+        ("LoRA\narm4 (r2=35)", "Gate0_arm4_v3_lora32"),
         ("LoRA\narm5 (r2=65)", "Gate0_arm5_v3_r2_65"),
     ]
     xs_al, ys_z24, ys_p28, lbls_v = [], [], [], []
@@ -434,7 +434,7 @@ def make_fig2() -> None:
     ax.set_xticks(x2)
     ax.set_xticklabels(short, fontsize=8.4)
     ax.set_ylabel("Zero-Shot 8 µm Visium HD r_within")
-    ax.set_ylim(0, 0.095)
+    ax.set_ylim(0, 0.099)
     ax.set_title("B. Native 32 µm Subcellular Scale Preservation (Zero-Shot COAD→VHD)", fontsize=10.5, fontweight="bold")
     ax.legend(loc="upper right", frameon=True)
     ax.grid(axis="y", alpha=0.25)

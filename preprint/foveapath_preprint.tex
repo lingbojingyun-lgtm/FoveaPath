@@ -42,7 +42,7 @@ Foundation vision transformers for computational pathology---including 632M-para
 % ==============================================================================
 Subcellular spatial transcriptomics platforms such as 10x Genomics Visium HD ($8\,\mu\text{m}$ bins) and Xenium ($8\,\mu\text{m}$ cellular grids) now resolve gene expression directly at single-cell physical scales~\cite{jaume2024hest}. Predicting molecular state from routine H\&E histology at these resolutions requires visual representations that preserve calibrated physical geometry (microns per pixel, $\mu\text{m/px}$), decouple subcellular chromatin and cytoplasmic morphology from bulk stain/density confounders, and localize center-cell features without sacrificing surrounding tissue-microenvironment context.
 
-Yet contemporary pathology foundation models---\textsc{Virchow2} (632M parameters, 3M slides)~\cite{zimmermann2024virchow2}, \textsc{UNI2-h} (681M, 350k slides)~\cite{chen2024uni}, \textsc{Phikon} (86M)~\cite{filiot2023phikon}, and \textsc{Midnight-12k} (1.14B)---inherit \texttt{RandomResizedCrop} (RRC) from natural-image self-supervised learning (SSL)~\cite{oquab2023dinov2,zhou2021ibot}. While scale invariance is advantageous for photographs of macroscopic objects viewed at arbitrary camera distances, histopathology is captured at known, calibrated objective magnifications. Randomly stretching and shrinking H\&E crops during pretraining destroys physical length calibration, induces rapid eigenspectrum decay ($\alpha \approx 1.4\text{--}1.5$), amplifies bulk optical density leakage under out-of-distribution (OOD) zoom, and removes any positional incentive for the global \texttt{[CLS]} token to anchor on the center cell of a tissue tile.
+Yet contemporary pathology foundation models---\textsc{Virchow2} (632M parameters, 3M slides)~\cite{zimmermann2024virchow2}, \textsc{UNI2-h} (681M, 350k slides)~\cite{chen2024uni}, \textsc{Phikon} (86M)~\cite{filiot2023phikon}, and \textsc{Midnight-12k} (1.14B)~\cite{karasikov2025midnight}---inherit \texttt{RandomResizedCrop} (RRC) from natural-image self-supervised learning (SSL)~\cite{oquab2023dinov2,zhou2021ibot}. While scale invariance is advantageous for photographs of macroscopic objects viewed at arbitrary camera distances, histopathology is captured at known, calibrated objective magnifications. Randomly stretching and shrinking H\&E crops during pretraining destroys physical length calibration, induces rapid eigenspectrum decay ($\alpha \approx 1.4\text{--}1.5$), amplifies bulk optical density leakage under out-of-distribution (OOD) zoom, and removes any positional incentive for the global \texttt{[CLS]} token to anchor on the center cell of a tissue tile.
 
 In this work, we first audit the diagnostic boundary of post-pretraining LoRA adaptation across four foundation architectures ($86\text{M}\text{--}1.14\text{B}$) and four organs (Section~\ref{sec:diag}), demonstrating why frozen patch embeddings and low embedding dimensionality cap post-hoc fixes. We then design and rigorously validate \textbf{\textsc{FoveaPath}} (Section~\ref{sec:methods}), a physics-first from-scratch pretraining framework built on three surgical primitives. Through a strictly compute-matched, zero-leakage four-arm causal ladder on 22M \texttt{ViT-S/16} (\textsc{Scratch-A} $\to$ \textsc{B1} $\to$ \textsc{B2} $\to$ \textsc{B3}), we contribute four verifiable findings:
 \begin{enumerate}
@@ -56,7 +56,7 @@ In this work, we first audit the diagnostic boundary of post-pretraining LoRA ad
 \section{Diagnostic Boundary of Post-Pretraining Adaptation}
 \label{sec:diag}
 % ==============================================================================
-Before retraining from scratch, we systematically tested whether constant-scale alignment and anti-collapse geometric regularization could be grafted onto frozen commercial pathology foundation models via LoRA (Supplementary Table~\ref{tab:s1}, Fig.~\ref{fig:arch}B--C). Three structural boundaries emerged across four architectures (\textsc{Kaiko-ViT-B/16} 86M, \textsc{Phikon} 86M, \textsc{Virchow2} 632M, \textsc{Midnight-12k} 1.14B) and four cross-organ $8\,\mu\text{m}$ cohorts:
+Before retraining from scratch, we systematically tested whether constant-scale alignment and anti-collapse geometric regularization could be grafted onto frozen commercial pathology foundation models via LoRA (Supplementary Table~\ref{tab:s1}, Fig.~\ref{fig:arch}B--C). Three structural boundaries emerged across four architectures (\textsc{Kaiko-ViT-B/16} 86M~\cite{aben2024kaiko}, \textsc{Phikon} 86M~\cite{filiot2023phikon}, \textsc{Virchow2} 632M~\cite{zimmermann2024virchow2}, \textsc{Midnight-12k} 1.14B~\cite{karasikov2025midnight}) and four cross-organ $8\,\mu\text{m}$ cohorts:
 
 \begin{itemize}
     \item \textbf{Universality of Constant-Scale Local Alignment (\texttt{coord\_only})}: Aligning constant-$0.50\,\mu\text{m/px}$ sub-crops without scale warping improved native micro-FoV ($28\text{--}32\,\mu\text{m}$) decoding across all four architectures (\textsc{Virchow2} $+18.7\%$: $0.1004\to 0.1191$; \textsc{Kaiko-B/16} $+10.0\%$ on \textsc{LOPO8}; \textsc{Phikon} $+2.5\%$; \textsc{Midnight-12k} $+5.5\%$ at step 300) and generalized to unseen organs (\textsc{Breast\_Xen} $0.1600 \to 0.1681$, $P=2.25\times 10^{-6}$; \textsc{Lung\_HD} $0.0366 \to 0.0419$, $P=1.62\times 10^{-3}$).
@@ -90,7 +90,7 @@ At constant $0.50\,\mu\text{m/px}$, each $16\times 16$ patch token spans an exac
 \begin{equation}
     \mathbf{P}_{\text{sub}}(r_0,r_1,c_0,c_1) = \big[\mathbf{P}_{\text{prefix}} \,\|\, \text{vec}\big(\mathbf{P}_{\text{grid}}[r_0:r_1, c_0:c_1]\big)\big],
 \end{equation}
-verified to $0.00\times 10^{0}$ discrepancy against the full-grid embedding (Unit Test 2).
+verified to exact floating-point identity (maximum discrepancy $0.0$, Unit Test 2).
 
 \paragraph{Dual Global-View Constant-Scale Shift (\textsc{Scratch-B3}).}
 In \textsc{B1}/\textsc{B2}, the global teacher view $x_{t,G}$ shared the exact unshifted $224\times 224$ frame of $x_{s,G}$. In \textsc{FoveaPath} (\textsc{B3}), $x_{t,\text{ibot}}$ remains pixel-locked to $x_{\text{D4}}$ for exact iBOT/coordinate alignment, while $x_{t,G}$ is sampled via an independent $D_4$ dihedral transform followed by a random integer-token shift of size $192\times 192$ ($12\times 12$ tokens, offsets $r_t, c_t \in \{0,1,2\}$, i.e.\ $0, 8, 16\,\mu\text{m}$ shift) paired with $\mathbf{P}_{\text{sub}}(r_t,r_t+12,c_t,c_t+12)$. Under this strictly constant-$0.50\,\mu\text{m/px}$ shift, corner tokens appear in only $1/9$ of teacher global views whereas central tokens appear in $9/9$, naturally inducing foveal attention without scale warping.
@@ -150,7 +150,7 @@ Finally, adding dual global integer shift, area-pooled $0.50\leftrightarrow 0.87
 \textsc{Scratch-A} (Var-RRC) & 0.1012 & 0.1795 & 0.0581 & 0.0628 & 0.1106 & 0.0652 (85.7\%) & 0.0761 / 0.0736 & 0.0763$^\dagger$ (100\%) & 29.7 / 7.85\% & \textbf{91.17} \\
 \textsc{Scratch-B1} (Const 0.50) & 0.1008 & 0.1711 & 0.0564 & 0.0470 & 0.1006 & 0.0669 (94.9\%) & 0.0705 / 0.0727 & 0.0448 (63.6\%) & 54.9 / 4.66\% & 89.78 \\
 \textsc{Scratch-B2} (+15/85 R2) & 0.1030 & 0.1772 & \textbf{0.0629} & 0.0516 & 0.1033 & \textbf{0.0732 (96.2\%)} & \textbf{0.0761 / 0.0764} & 0.0613 (80.6\%) & 56.3 / \textbf{4.12\%} & 89.64 \\
-\textbf{\textsc{Scratch-B3} (\textsc{FoveaPath})} & \textbf{0.1072} & \textbf{0.1881} & 0.0622 & \textbf{0.0708} & \textbf{0.1135} & 0.0637 (90.2\%) & 0.0706 / 0.0717 & \textbf{0.0634}@0.35 (\textbf{89.9\%}) & \textbf{59.1} / 5.80\% & 89.25 \\
+\textbf{\textsc{Scratch-B3} (\textsc{FoveaPath})} & \textbf{0.1072} & \textbf{0.1881} & 0.0622 & \textbf{0.0708} & \textbf{0.1135} & 0.0637 (90.2\%) & 0.0706 / 0.0717 & 0.0525 / \textbf{0.0634}@0.35 (\textbf{89.9\%}) & \textbf{59.1} / 5.80\% & 89.25 \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -182,13 +182,13 @@ Across all four organs pooled ($n=484$ genes, two-sided paired Wilcoxon signed-r
 \textbf{Model (Params / Slides)} & \textbf{4-Org} & \textbf{4-Org} & \textbf{4-Org} & \textbf{4-Org} & \textbf{Lung\_Xen5k} & \textbf{Lung\_Xen5k} & \textbf{Breast\_Xen} & \textbf{4-Org Mean} \\
 & \textbf{Full112} & \textbf{Full112+224} & \textbf{Pos32} & \textbf{Zoom24} & \textbf{Full112} & \textbf{Zoom24} & \textbf{Full112} & \textbf{F112 Erank / Leak} \\
 \midrule
-\textsc{Virchow2\_Orig} (632M / 3M) & 0.0258 & 0.0291 & \textbf{0.0867} & 0.0830 & 0.0266 & 0.1443 & 0.0520 & 8.9 / 42.9\% \\
+\textsc{Virchow2\_Orig} (632M / 3M) & 0.0258 & 0.0291 & \textbf{0.0868} & 0.0829 & 0.0266 & 0.1443 & 0.0520 & 8.9 / 42.9\% \\
 \textsc{UNI2-h\_Orig} (681M / 350k) & 0.0237 & 0.0249 & 0.0740 & \textbf{0.0878} & 0.0270 & 0.1376 & 0.0373 & 43.7 / 26.6\% \\
 \midrule
-\textsc{Scratch-A} (22M / 120) & 0.0143 & 0.0156 & 0.0614 & 0.0788 & 0.0338 & 0.1444 & 0.0056 & 18.7 / 31.6\% \\
+\textsc{Scratch-A} (22M / 120) & 0.0143 & 0.0156 & 0.0614 & 0.0789 & 0.0338 & 0.1444 & 0.0056 & 18.7 / 31.6\% \\
 \textsc{Scratch-B1} (22M / 120) & 0.0174 & 0.0168 & 0.0576 & 0.0739 & 0.0388 & 0.1433 & 0.0097 & 35.6 / 18.6\% \\
 \textsc{Scratch-B2} (22M / 120) & 0.0111 & 0.0110 & 0.0530 & 0.0732 & 0.0377 & 0.1408 & $-0.0091$ & 35.5 / 17.2\% \\
-\textbf{\textsc{Scratch-B3} (22M / 120)} & \textbf{0.0608} & \textbf{0.0571} & 0.0676 & 0.0854 & \textbf{0.1172} & \textbf{0.1593} & \textbf{0.0940} & \textbf{43.8 / 13.0\%} \\
+\textbf{\textsc{Scratch-B3} (22M / 120)} & \textbf{0.0608} & \textbf{0.0571} & 0.0677 & 0.0854 & \textbf{0.1172} & \textbf{0.1593} & \textbf{0.0940} & \textbf{43.8 / 13.0\%} \\
 \bottomrule
 \end{tabular}}
 \vspace{4pt}
@@ -213,7 +213,7 @@ To understand \emph{why} 22M \textsc{B3} achieves $4.41\times$ higher \texttt{Fu
 \end{figure}
 
 \subsection{Frozen-Weight Zero-Shot Physical Magnification Extrapolation Resonance}
-We probed the frozen \textsc{B3-12k} weights across a continuous magnification sweep $m \in \{0.875, 0.500, 0.350, 0.250, 0.200, 0.150, 0.107\}\,\mu\text{m/px}$ on the fixed $4.7\times$ OOD \texttt{Zoom24} patches (Fig.~\ref{fig:mpp}). Moving in the \emph{wrong} physical direction toward coarser scale ($0.500\to 0.875$) immediately degrades accuracy by $-14.3\%$ ($0.0533\to 0.0457$). Moving in the \emph{correct} unseen fine-scale direction to $m = 0.350\,\mu\text{m/px}$ ($\log(m/0.50) = -0.357$) triggers a sharp \textbf{$+18.9\%$ zero-shot resonance jump} to \textbf{0.0634} ($89.9\%$ retention; \texttt{ZS8 Zoom24 r1x}: $0.0439\to 0.0499$, $+13.7\%$) while locking the eigenspectrum exponent onto the theoretical critical power law \textbf{$\alpha = 0.993$} ($\text{Erank}=57.1$, $\text{Leak}=6.90\%$). On raw $16\,\mu\text{m}$ BigTIFF \textsc{LOPO16}, extrapolation peaks at \textbf{0.1143} ($m=0.200$, surpassing \textsc{Scratch-A} $0.1106$). Pushing beyond $0.350$ toward $0.107$ reveals monotonic 12-layer multiplicative gain saturation ($|\bar{\gamma}|: 0.072\to 0.182$, steepening $\alpha$ from $0.993$ to $1.581$), providing a clear diagnostic target for scaling.
+We probed the frozen \textsc{B3-12k} weights across a continuous magnification sweep $m \in \{0.875,\allowbreak 0.500,\allowbreak 0.350,\allowbreak 0.250,\allowbreak 0.200,\allowbreak 0.150,\allowbreak 0.107\}\,\mu\text{m/px}$ on the fixed $4.7\times$ OOD \texttt{Zoom24} patches (Fig.~\ref{fig:mpp}). Moving in the \emph{wrong} physical direction toward coarser scale ($0.500\to 0.875$) immediately degrades accuracy by $-14.3\%$ ($0.0533\to 0.0457$). Moving in the \emph{correct} unseen fine-scale direction to $m = 0.350\,\mu\text{m/px}$ ($\log(m/0.50) = -0.357$) triggers a sharp \textbf{$+18.9\%$ zero-shot resonance jump} to \textbf{0.0634} ($89.9\%$ retention; \texttt{ZS8 Zoom24 r1x}: $0.0439\to 0.0499$, $+13.7\%$) while locking the eigenspectrum exponent onto the theoretical critical power law \textbf{$\alpha = 0.993$} ($\text{Erank}=57.1$, $\text{Leak}=6.90\%$). On raw $16\,\mu\text{m}$ BigTIFF \textsc{LOPO16}, extrapolation peaks at \textbf{0.1143} ($m=0.200$, surpassing \textsc{Scratch-A} $0.1106$). Pushing beyond $0.350$ toward $0.107$ reveals monotonic 12-layer multiplicative gain saturation ($|\bar{\gamma}|: 0.072\to 0.182$, steepening $\alpha$ from $0.993$ to $1.581$), providing a clear diagnostic target for scaling.
 
 \begin{figure}[t]
     \centering
@@ -249,7 +249,7 @@ All source code, unit tests, zero-leakage slide manifests, raw evaluation CSVs, 
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Supplementary Table S1: Diagnostic boundary of post-pretraining LoRA adaptation across four commercial architectures ($86\text{M}\text{--}1.14\text{B}$).} Compact $768\text{-d}$ encoders pay a clear \textsc{COAD8} semantic tax under full-space \texttt{spec+leak}, while 632M \textsc{Virchow2} exhibits an inverted-U regression at \texttt{arm5} ($r_{2,\min}=65$) and remains capped at $0.0510$ on \texttt{Zoom24} by its frozen \texttt{patch\_embed}.}
+\caption{\textbf{Diagnostic boundary of post-pretraining LoRA adaptation across four commercial architectures ($86\text{M}\text{--}1.14\text{B}$).} Compact $768\text{-d}$ encoders pay a clear \textsc{COAD8} semantic tax under full-space \texttt{spec+leak}, while 632M \textsc{Virchow2} exhibits an inverted-U regression at \texttt{arm5} ($r_{2,\min}=65$) and remains capped at $0.0510$ on \texttt{Zoom24} by its frozen \texttt{patch\_embed}.}
 \label{tab:s1}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccccc}
@@ -265,13 +265,13 @@ All source code, unit tests, zero-leakage slide manifests, raw evaluation CSVs, 
 & LoRA \texttt{coord\_only} & 52.5 / 1.233 & 12.64 & \textbf{0.0947} & 0.0343 & \textbf{0.1012} & \textbf{0.1496} & \textbf{96.07} \\
 & LoRA \texttt{full} & 60.4 / 1.192 & 11.47 & 0.0901 & \textbf{0.0384} & 0.0958 & 0.1463 & 94.99 \\
 \midrule
-\multirow{3}{*}{\textsc{Midnight-12k} 1.14B (1536-d)} & Orig & 50.7 / 1.356 & 9.25 & 0.0891 & 0.0640 & 0.0854 & \textbf{0.1377} & 96.03 \\
+\multirow{3}{*}{\textsc{Midnight-12k} 1.14B (3072-d)} & Orig & 50.7 / 1.356 & 9.25 & 0.0891 & 0.0640 & 0.0854 & \textbf{0.1377} & 96.03 \\
 & LoRA \texttt{coord\_only} & 44.8 / 1.392 & 9.45 & \textbf{0.0924} & \textbf{0.0684} & \textbf{0.0889} & 0.1333 & \textbf{96.10} \\
 & LoRA \texttt{full} & 53.0 / 1.327 & 8.64 & 0.0908 & 0.0647 & 0.0815 & 0.1352 & 95.93 \\
 \midrule
 \multirow{4}{*}{\textsc{Virchow2} 632M (2560-d)} & Orig & 36.5 / 1.401 & 14.86 & 0.1004 & 0.0393 & 0.0988 & 0.1739 & 97.24 \\
 & LoRA \texttt{arm6 coord\_only} & 39.8 / 1.367 & 14.70 & \textbf{0.1191} & 0.0363 & \textbf{0.1173} & \textbf{0.1744} & \textbf{97.31} \\
-& LoRA \texttt{arm4} ($r_2{=}32$) & 54.6 / 1.267 & 11.96 & 0.1184 & \textbf{0.0510} & 0.1103 & 0.1740 & 97.09 \\
+& LoRA \texttt{arm4} ($r_2{=}35$) & 54.6 / 1.267 & 11.96 & 0.1184 & \textbf{0.0510} & 0.1103 & 0.1740 & 97.09 \\
 & LoRA \texttt{arm5} ($r_2{=}65$) & 66.9 / 1.218 & 10.85 & 0.1136 & 0.0497 & 0.1047 & 0.1727 & 96.96 \\
 \midrule
 \textsc{UNI2-h} 681M (Ref) & Orig & 186.4 / 0.966 & 5.60 & 0.1041 & 0.1055 & 0.1077 & 0.1709 & 97.21 \\
@@ -281,7 +281,7 @@ All source code, unit tests, zero-leakage slide manifests, raw evaluation CSVs, 
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Supplementary Table S2: Cross-scanner \textsc{ORION-CRC} 19-plex mIF validation ($N=6$ unseen donors \texttt{CRC01..CRC06}, zero ORION training).} Demonstrates both internal four-arm causal consistency (optical purity, \textsc{CD3e}/\textsc{CD31} gains, and \textsc{B3}'s \textsc{CD20}/\textsc{TLS-29} preservation) and the honest cross-scanner rare-TLS data boundary separating 120-slide prototypes from 3M-slide clinical pretraining.}
+\caption{\textbf{Cross-scanner \textsc{ORION-CRC} 19-plex mIF validation ($N=6$ unseen donors \texttt{CRC01..CRC06}, zero ORION training).} Demonstrates both internal four-arm causal consistency (optical purity, \textsc{CD3e}/\textsc{CD31} gains, and \textsc{B3}'s \textsc{CD20}/\textsc{TLS-29} preservation) and the honest cross-scanner rare-TLS data boundary separating 120-slide prototypes from 3M-slide clinical pretraining.}
 \label{tab:s2}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccccc}
