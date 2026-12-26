@@ -24,6 +24,9 @@ Using **only 22M parameters (`ViT-S/16`)** and **120 multi-organ human HEST slid
    - Constant-`0.50 µm/px` dual global-view integer-token shift (`192×192` inside `224×224`) spontaneously induces **`4.55×` center-to-periphery foveal focusing** (`28.8%` of `[CLS]` attention inside the central `32 µm` and `11.1%` inside the central `16 µm` single-cell core = `5.4×` uniform), elevating `CLS-only` **`6.1×–10.7×`** (`0.1218` Lung, `0.0996` Breast) while retaining `71%` surrounding microenvironment context.
 3. **Zero-Shot Physical Magnification Extrapolation Resonance (`Odd-Symmetric AdaLN(log mpp)`)**:
    - Trained *strictly* on native `0.50 µm/px` and coarser `0.875 µm/px` downsampling (**never** exposed to `< 0.50 µm/px` zoomed images), querying the frozen `B3` weights at finer unseen scale `0.350 µm/px` boosts zero-shot `Zoom24` accuracy by **`+18.9%`** (`0.0533 → 0.0634`, **`89.9%` retention**) while locking the spectral exponent directly onto the theoretical critical power law **$\alpha = 0.993$** (`Erank = 57.1`, `Leak = 6.90%`).
+4. **Micron-Scale Tumor–CAF–Immune Frontier Resolution Under Native Wide-Field H&E (`results/eval_boundary_summary.csv`)**:
+   - Across unseen `8 µm` Xenium invasive frontiers (`|d| ≤ 24 µm` from real Xenium tumor–stroma contours), removing optical stain covariates via FWL collapses **632M `Virchow2`** (`0.47–0.49`), **681M `UNI2-h`** (`0.47–0.54`), and **22M `Scratch-A`** (`0.44–0.51`) to pure chance.
+   - **22M `FoveaPath`** maintains **`0.7637`** (`Lung_Xen5k`, raw `0.8063`) and **`0.7054`** (`Breast_Xen`, raw `0.7475`) stain-debiased boundary localization, preserves **`70.7%`** of the `8 µm` epithelial cliff and **`44.5%`** of the CAF barrier cliff (`FAP+POSTN`, vs `1.5% / 2.1%` for `Virchow2`), eliminates `32 µm` boundary bleed (`AC = -0.037 / 0.027`), and achieves **`4.93×`** higher 121-gene frontier decoding on lung Xenium ($P = 4.13 \times 10^{-15}$).
 
 <p align="center">
   <img src="figures/fig1_foveapath_architecture.png" width="96%" alt="FoveaPath Physics-First Pretraining Architecture"/>
@@ -35,6 +38,10 @@ Using **only 22M parameters (`ViT-S/16`)** and **120 multi-organ human HEST slid
 
 <p align="center">
   <img src="figures/fig4_zeroshot_mpp_extrapolation.png" width="84%" alt="Zero-Shot Magnification Extrapolation Resonance Curve"/>
+</p>
+
+<p align="center">
+  <img src="figures/fig5_tumor_caf_boundary_proof.png" width="96%" alt="Micron-Scale Tumor-CAF-Immune Frontier Proof"/>
 </p>
 
 ---
@@ -62,6 +69,19 @@ Using **only 22M parameters (`ViT-S/16`)** and **120 multi-organ human HEST slid
 | `Scratch-B1` (22M / 120) | `0.0174` | `0.0168` | `0.0576` | `0.0739` | `0.0388` | `0.1433` | `0.0097` | `18.6%` |
 | `Scratch-B2` (22M / 120) | `0.0111` | `0.0110` | `0.0530` | `0.0732` | `0.0377` | `0.1408` | `-0.0091` | `17.2%` |
 | **`Scratch-B3` (22M / 120)** | **`0.0608`** | **`0.0571`** | **`0.0677`** | **`0.0854`** | **`0.1172`** | **`0.1593`** | **`0.0940`** | **`13.0%`** |
+
+### Table 3: Micron-Scale Tumor–CAF–Immune Frontier Proof (`|d| ≤ 24 µm`, Native `Full112`, `results/eval_boundary_summary.csv`)
+
+| Organ | Model | `±24 µm` Epi AUROC (Raw) | `±24 µm` De-Stained FWL AUROC | `±24 µm` CAF AUROC | `8 µm` Cliff (`Epi / CAF`) | Frontier 121g `r` | Frontier T-Cell `r` | `32 µm` Blur `AC` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `Lung_Xen5k` | `Virchow2` (632M) | `0.4575` | `0.4693` | `0.5434` | `1.5% / 2.1%` | `0.0326` | `-0.0367` | `0.373` |
+| `Lung_Xen5k` | `UNI2-h` (681M) | `0.5019` | `0.5350` | `0.4433` | `14.9% / 3.0%` | `0.0333` | `-0.0274` | `0.276` |
+| `Lung_Xen5k` | `Scratch-A` (22M) | `0.4709` | `0.4374` | `0.5424` | `2.1% / -15.5%` | `0.0049` | `+0.0450` | `0.206` |
+| `Lung_Xen5k` | **`FoveaPath` (22M)** | **`0.8063`** | **`0.7637`** | **`0.6776`** | **`70.7% / 44.5%`** | **`0.1610`** | **`+0.1199`** | **`-0.037`** |
+| `Breast_Xen` | `Virchow2` (632M) | `0.6201` | `0.4885` | **`0.6784`** | `2.5% / 16.9%` | `0.0607` | `+0.0213` | `0.223` |
+| `Breast_Xen` | `UNI2-h` (681M) | `0.5613` | `0.4701` | `0.5940` | `-0.6% / 6.2%` | `0.0393` | **`+0.0596`** | `0.185` |
+| `Breast_Xen` | `Scratch-A` (22M) | `0.5710` | `0.5136` | `0.5603` | `2.1% / -10.1%` | `0.0167` | `-0.0677` | `0.207` |
+| `Breast_Xen` | **`FoveaPath` (22M)** | **`0.7475`** | **`0.7054`** | `0.6124` | **`45.0% / 26.6%`** | **`0.0892`** | `+0.0345` | **`0.027`** |
 
 ---
 
@@ -95,10 +115,17 @@ pip install -r requirements.txt
 # 1. Run all 8 unit tests (pos_embed 0-error slice, 15/85 subspace grad=0, odd-symmetric AdaLN, zero-leakage blacklist)
 pytest -q tests/test_foveapath_units.py
 
-# 2. Reproduce all 4 publication figures directly from verified raw CSVs in results/
+# 2. Reproduce publication figures (Fig 1-4) directly from verified raw CSVs in results/
 python scripts/generate_paper_figures.py
 
-# 3. Train FoveaPath (Scratch-B3) from scratch on zero-leakage HEST pool
+# 3. Reproduce Stage 1 Tumor-CAF-Immune ±24 um boundary resolution benchmark (Fig 5 / Table 3)
+python scripts/eval_tumor_caf_boundary.py \
+  --s47_dir data/crossorgan_s47 \
+  --patch_cache_dir data/crossorgan_8um_cache \
+  --weights_dir release_weights \
+  --out_dir results
+
+# 4. Train FoveaPath (Scratch-B3) from scratch on zero-leakage HEST pool
 python scripts/train_from_scratch.py \
   --mode scratch_b3 \
   --index_npz data/hest_train/scratch_train_index.npz \
@@ -121,6 +148,6 @@ All four compute-matched 22M `ViT-S/16` checkpoints (~85 MB each, containing san
 
 ## Scaling Collaboration
 
-Our 120-slide 22M `FoveaPath` prototype demonstrates that physics-first pretraining outperforms 30× larger commercial encoders on 8 µm subcellular spatial decoding across four unseen organs, while our cross-scanner ORION-CRC 19-plex mIF benchmark (`results/eval_scratch_orion_6slides.csv`) honestly delineates the physical boundary of 120-slide pretraining on rare clinical structures (tertiary lymphoid structures). We welcome collaborations with groups holding **100k+ multi-scanner clinical WSI cohorts and H100/H800 compute** to scale `FoveaPath` to `ViT-L/H` foundation scale.
+Our 120-slide 22M `FoveaPath` prototype demonstrates that physics-first pretraining outperforms 30× larger commercial encoders on 8 µm subcellular spatial decoding across four unseen organs, while our cross-scanner ORION-CRC 19-plex mIF benchmark (`results/eval_scratch_orion_6slides.csv`) honestly delineates the physical boundary of 120-slide pretraining on rare clinical structures (tertiary lymphoid structures). We welcome collaborations with groups holding **100k+ multi-scanner clinical WSI cohorts, immunotherapy (ICI) biopsy cohorts, and H100/H800 compute** to scale `FoveaPath-v2` to `ViT-L/H` foundation scale for virtual 8 µm single-cell spatial omics and interpretable immune-exclusion biomarker discovery.
 
 **Contact**: Bojingyun Ling (`2026221264@mails.szu.edu.cn`, Shenzhen University) | Repository: [github.com/lingbojingyun-lgtm/FoveaPath](https://github.com/lingbojingyun-lgtm/FoveaPath) | See [CITATION.cff](CITATION.cff) for citation metadata.

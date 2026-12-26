@@ -1,0 +1,7 @@
+organ,comparison,n_genes,foveapath_frontier24_r,ref_frontier24_r,ratio,wilcoxon_p
+Breast_Xen,FoveaPath_22M vs Virchow2_632M,121,0.0892,0.0607,1.47,0.012975799922137696
+Breast_Xen,FoveaPath_22M vs UNI2h_681M,121,0.0892,0.0393,2.27,5.7437375285129525e-06
+Breast_Xen,FoveaPath_22M vs Scratch_A_22M,121,0.0892,0.0167,5.36,1.456862911404184e-14
+Lung_Xen5k,FoveaPath_22M vs Virchow2_632M,121,0.161,0.0326,4.93,4.130255441225002e-15
+Lung_Xen5k,FoveaPath_22M vs UNI2h_681M,121,0.161,0.0333,4.83,2.1932260420037728e-14
+Lung_Xen5k,FoveaPath_22M vs Scratch_A_22M,121,0.161,0.0049,33.06,4.580287883807938e-16
