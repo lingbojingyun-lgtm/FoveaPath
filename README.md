@@ -174,8 +174,10 @@ All four compute-matched 22M `ViT-S/16` checkpoints (~85 MB each, containing san
 
 ---
 
-## Scaling Collaboration
+## Scaling & Cross-Disciplinary Collaboration
 
-Our 120-slide 22M `FoveaPath` prototype demonstrates that physics-first pretraining outperforms 30× larger commercial encoders on 8 µm subcellular spatial decoding across four unseen organs, while our cross-scanner ORION-CRC 19-plex mIF benchmark (`results/eval_scratch_orion_6slides.csv`) honestly delineates the physical boundary of 120-slide pretraining on rare clinical structures (tertiary lymphoid structures). We welcome collaborations with groups holding **100k+ multi-scanner clinical WSI cohorts, immunotherapy (ICI) biopsy cohorts, and H100/H800 compute** to scale `FoveaPath-v2` to `ViT-L/H` foundation scale for virtual 8 µm single-cell spatial omics and interpretable immune-exclusion biomarker discovery.
+Our 120-slide 22M `FoveaPath` prototype demonstrates that physics-first pretraining outperforms 30× larger commercial encoders on 8 µm subcellular spatial decoding across four unseen organs, while our cross-scanner ORION-CRC 19-plex mIF benchmark (`results/eval_scratch_orion_6slides.csv`) honestly delineates the physical boundary of 120-slide pretraining on rare clinical structures (tertiary lymphoid structures). Beyond histopathology, the underlying primitives—constant-scale fixational shifts inducing an unsupervised `4.55×` biological fovea on strictly translation-invariant uniform grids, `15%/85%` optical-bias decoupling (`101.9%–102.5%` accuracy in 100% pure grayscale), and exact-odd `AdaLN(log scale)` zero-shot magnification extrapolation (`+18.9%` at `α = 0.993`)—generalize naturally to calibrated scientific imaging. We welcome collaborations with groups working on:
+- **Foundation-Scale Clinical Pathology & Immunotherapy**: **100k+ multi-scanner clinical WSI cohorts, immunotherapy (ICI) biopsy cohorts, and H100/H800 compute** to scale `FoveaPath-v2` to `ViT-L/H` for virtual 8 µm single-cell spatial omics and immune-exclusion biomarker discovery;
+- **Calibrated Scientific Microscopy & NeuroAI**: **live-cell super-resolution fluorescence microscopy (`nm/px`), Cell Painting / subcellular proteomics, Cryo-ET (`Å/voxel`), and biologically inspired foveated vision (`FOVI` / steerable saccades)**.
 
 **Contact**: Bojingyun Ling (`2026221264@mails.szu.edu.cn`, Shenzhen University) | Repository: [github.com/lingbojingyun-lgtm/FoveaPath](https://github.com/lingbojingyun-lgtm/FoveaPath) | See [CITATION.cff](CITATION.cff) for citation metadata.
