@@ -13,7 +13,7 @@
 
 ## Key Highlights
 
-Using **only 22M parameters (`ViT-S/16`)** and **120 multi-organ human HEST slides** (159,422 patches, `test_overlap_count = 0`), strictly compute-matched four-arm from-scratch pretraining (`Scratch-A → B1 → B2 → B3`) establishes three core findings:
+Using **only 22M parameters (`ViT-S/16`)** and **120 multi-organ human HEST slides** (159,422 patches, `test_overlap_count = 0`), strictly compute-matched four-arm from-scratch pretraining (`Scratch-A → B1 → B2 → B3`) establishes five core findings:
 
 1. **22M FoveaPath (`Scratch-B3`) Beats 30× Larger Commercial Giants on Unseen Cross-Organ 8 µm Spatial Transcriptomics** (`Lung_HD`, `Pancreas_HD`, `Lung_Xen5k`, `Breast_Xen`; $n = 484$ genes paired Wilcoxon):
    - **`Full112` (112×112 µm native `0.50 µm/px`)**: **`0.0608`** vs `Scratch-A 0.0143` (**4.25×**, $P = 4.98 \times 10^{-38}$), `Virchow2-632M 0.0258` (**2.36×**, $P = 1.89 \times 10^{-19}$), and `UNI2-h-681M 0.0237` (**2.57×**, $P = 6.43 \times 10^{-20}$). On `Lung_Xen5k`, `FoveaPath` reaches **`0.1172`** (**4.41×** Virchow2-632M); on `Breast_Xen` (only 2 breast slides in pretraining), **`0.0940`** (**16.8×** `Scratch-A`, **2.52×** `UNI2-h`).
@@ -27,6 +27,11 @@ Using **only 22M parameters (`ViT-S/16`)** and **120 multi-organ human HEST slid
 4. **Micron-Scale Tumor–CAF–Immune Frontier Resolution Under Native Wide-Field H&E (`results/eval_boundary_summary.csv`)**:
    - Across unseen `8 µm` Xenium invasive frontiers (`|d| ≤ 24 µm` from real Xenium tumor–stroma contours), removing optical stain covariates via FWL collapses **632M `Virchow2`** (`0.47–0.49`), **681M `UNI2-h`** (`0.47–0.54`), and **22M `Scratch-A`** (`0.44–0.51`) to pure chance.
    - **22M `FoveaPath`** maintains **`0.7637`** (`Lung_Xen5k`, raw `0.8063`) and **`0.7054`** (`Breast_Xen`, raw `0.7475`) stain-debiased boundary localization, preserves **`70.7%`** of the `8 µm` epithelial cliff and **`44.5%`** of the CAF barrier cliff (`FAP+POSTN`, vs `1.5% / 2.1%` for `Virchow2`), eliminates `32 µm` boundary bleed (`AC = -0.037 / 0.027`), and achieves **`4.93×`** higher 121-gene frontier decoding on lung Xenium ($P = 4.13 \times 10^{-15}$).
+5. **Four Mechanistic & Clinical Stress-Test Proofs (`Fig. 6`, `Table S4`, `results/eval_{causal_center_occlusion,subspace_surgical_ablation,stain_drift_grayscale,throughput_vram_rtx5080}.csv`)**:
+   - **Counterfactual Center-Occlusion Causality**: Masking just the central **`16 µm` (`2.0%` pixel area)** halves `FoveaPath` decoding (`-47.3%` Lung, `-67.9%` Breast) and masking **`32 µm` (`8.2%`)** collapses its `±24 µm` boundary AUROC to pure chance (`0.496`); conversely, masking **`91.8%` of the periphery** still preserves **`97.2%`** of `Lung_Xen5k` boundary AUROC (`0.709` vs `0.729`), whereas masking the periphery *rescues* `Scratch-A` (`0.401 → 0.632`), proving periphery shortcuts actively blind RRC models.
+   - **15%/85% Subspace Surgical Ablation**: Removing the 15% Macro shield (`116-d`) drops `CRC-VAL-HE-7K` macro tissue accuracy by **`-2.64 pp`** (`90.01% → 87.37%`) while leaving `±24 µm` frontier AUROC and optical leakage intact (`0.729 → 0.728`, `14.66% → 14.59%`), vs **`0.00 pp`** in `Scratch-A` (`90.79% → 90.79%`).
+   - **100% Pure-Grayscale Color-Free Robustness**: Stripping **100% of H&E color** (`L4` pure grayscale) leaves `FoveaPath` at **`101.9%`** (`Lung_Xen5k`, `0.1153`) and **`102.5%`** (`Breast_Xen`, `0.0974`; boundary FWL AUROC `0.722 / 0.716`), whereas `Scratch-A` collapses **`-67.9%`** on Breast (`32.1%` retention) — proving `FoveaPath` decodes pure cellular geometry rather than stain color.
+   - **Single-GPU Clinical WSI Throughput (`RTX 5080`, BF16)**: **`2,529.2 spots/s`** (**`39.5 s`** per 100,000-spot `8 µm` WSI, **`0.79 GB` peak VRAM**) — **`19.2×` faster** than `ViT-H/14` (`131.8 spots/s`, `12.65 min`, `3.09 GB`).
 
 <p align="center">
   <img src="figures/fig1_foveapath_architecture.png" width="96%" alt="FoveaPath Physics-First Pretraining Architecture"/>
@@ -42,6 +47,10 @@ Using **only 22M parameters (`ViT-S/16`)** and **120 multi-organ human HEST slid
 
 <p align="center">
   <img src="figures/fig5_tumor_caf_boundary_proof.png" width="96%" alt="Micron-Scale Tumor-CAF-Immune Frontier Proof"/>
+</p>
+
+<p align="center">
+  <img src="figures/fig6_causal_subspace_stain_speed.png" width="96%" alt="Causal Occlusion, 15/85 Subspace Surgery, Pure-Grayscale Robustness & Clinical Throughput"/>
 </p>
 
 ---
@@ -82,6 +91,18 @@ Using **only 22M parameters (`ViT-S/16`)** and **120 multi-organ human HEST slid
 | `Breast_Xen` | `UNI2-h` (681M) | `0.5613` | `0.4701` | `0.5940` | `-0.6% / 6.2%` | `0.0393` | **`+0.0596`** | `0.185` |
 | `Breast_Xen` | `Scratch-A` (22M) | `0.5710` | `0.5136` | `0.5603` | `2.1% / -10.1%` | `0.0167` | `-0.0677` | `0.207` |
 | `Breast_Xen` | **`FoveaPath` (22M)** | **`0.7475`** | **`0.7054`** | `0.6124` | **`45.0% / 26.6%`** | **`0.0892`** | `+0.0345` | **`0.027`** |
+
+### Table 4: Causal Occlusion, 15%/85% Subspace Surgery, Pure-Grayscale Robustness & Clinical Throughput (`Fig. 6`, `Table S4`)
+
+| Proof / CSV | Condition / Model | `Lung_Xen5k` | `Breast_Xen` | Macro / Purity / VRAM | Key Finding |
+|---|---|---|---|---|---|
+| **Causal Occlusion** ([CSV](results/eval_causal_center_occlusion.csv)) | `FoveaPath`: Clean → Mask Ctr `16 µm` (**`2.0%`**) | `0.1131 → 0.0596` (**`-47.3%`**) | `0.0950 → 0.0305` (**`-67.9%`**) | `cos = 0.868 / 0.847` | Single-nucleus mask halves signal |
+| **Causal Occlusion** | `FoveaPath`: Mask Ctr `32 µm` (`8.2%`) | `0.0236` / AUC **`0.496`** | `0.0071` (**`-92.5%`**) | `cos = 0.765 / 0.721` | Center mask collapses boundary to chance |
+| **Causal Occlusion** | `FoveaPath`: Mask Periphery **`91.8%`** | `0.0980` / AUC **`0.709`** | `0.0334` / AUC `0.611` | **`97.2%`** Lung AUC retained | Central `32 µm` drives frontier decoding |
+| **15/85 Subspace** ([CSV](results/eval_subspace_surgical_ablation.csv)) | `FoveaPath`: Full `768-d` → Micro `85%` (`652-d`) | AUC `0.729 → 0.728` | Leak `11.0% → 11.1%` | `Ext7K`: `90.01 → 87.37%` (**`-2.64 pp`**) | Removing 15% shield hurts macro (`0.00 pp` in `Scratch-A`) |
+| **Stain & Grayscale** ([CSV](results/eval_stain_drift_grayscale.csv)) | **`FoveaPath`: 100% Pure Grayscale (`L4`)** | **`0.1153` (`101.9%`)** / AUC `0.722` | **`0.0974` (`102.5%`)** / AUC `0.716` | `cos = 0.919 / 0.926` | Pure cellular geometry, zero color reliance |
+| **Stain & Grayscale** | `Scratch-A`: 100% Pure Grayscale (`L4`) | `0.0295` (`88.9%`) / AUC `0.360` | `0.0017` (**`32.1%`**) / AUC `0.494` | `Breast -67.9%` drop | Color shortcuts collapse under grayscale |
+| **WSI Throughput** ([CSV](results/eval_throughput_vram_rtx5080.csv)) | **`FoveaPath ViT-S/16`** vs `ViT-H/14` (`RTX 5080`) | **`2,529.2 spots/s`** vs `131.8` | **`39.5 s`** vs `758.7 s` / 100k | **`0.79 GB`** vs `3.09 GB` VRAM | **`19.2×` faster** single-pass WSI scanning |
 
 ---
 
@@ -125,7 +146,14 @@ python scripts/eval_tumor_caf_boundary.py \
   --weights_dir release_weights \
   --out_dir results
 
-# 4. Train FoveaPath (Scratch-B3) from scratch on zero-leakage HEST pool
+# 4. Reproduce the 4 mechanistic & clinical stress-test proofs (Fig 6 / Table 4 / Table S4)
+#    (Add --exp4_only for instant single-GPU throughput benchmarking, or --replot_only to replot Fig 6 from CSVs)
+python scripts/eval_causal_subspace_stain_speed.py \
+  --weights_dir release_weights \
+  --out_dir results \
+  --exp4_only
+
+# 5. Train FoveaPath (Scratch-B3) from scratch on zero-leakage HEST pool
 python scripts/train_from_scratch.py \
   --mode scratch_b3 \
   --index_npz data/hest_train/scratch_train_index.npz \

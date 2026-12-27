@@ -1,0 +1,5 @@
+gpu,model,description,params_m,batch_size,spots_per_sec,time_100k_spots_sec,time_100k_spots_min,peak_vram_gb,speedup_vs_vith
+NVIDIA GeForce RTX 5080 Laptop GPU,FoveaPath_ViT-S/16,22M (Native Full112),29.6,256,2529.2,39.5,0.66,0.79,19.19
+NVIDIA GeForce RTX 5080 Laptop GPU,ViT-B/16_Class,86M (Kaiko/Phikon),85.8,256,1127.8,88.7,1.48,1.64,8.56
+NVIDIA GeForce RTX 5080 Laptop GPU,ViT-L/14_Class,304M (UNI/GigaPath),303.2,128,268.3,372.7,6.21,2.23,2.04
+NVIDIA GeForce RTX 5080 Laptop GPU,ViT-H/14_Class,632M (Virchow2/UNI2-h),630.8,64,131.8,758.7,12.65,3.09,1.0
